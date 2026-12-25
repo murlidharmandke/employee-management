@@ -4,36 +4,32 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import com.murlidhar.employeemanagement.model.Employee;
+import com.murlidhar.employeemanagement.repository.EmployeeRepository;
 
 @Service
 public class EmployeeService {
-    private final List<Employee> employees = new ArrayList<>();
+    private final EmployeeRepository employeeRepository;
 
-    public EmployeeService() {
-        employees.add(new Employee(1L, "John Doe", "john.doe@example.com", 50000.0));
-        employees.add(new Employee(2L, "Jane Smith", "jane.smith@example.com", 60000.0));
-        employees.add(new Employee(3L, "Alice Johnson", "alice.johnson@example.com", 55000.0));
+    public EmployeeService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
     }
 
     public List<Employee> getEmployees() {
-        return employees;
+        return employeeRepository.findAll();
     }
 
     public Employee getEmployeeById(Long id) {
-        return employees.stream()
-                .filter(i -> i.getId().equals(id))
-                .findFirst()
+        return employeeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee Not found"));
     }
 
     public Employee addEmployee(Employee employee) {
-        employees.add(employee);
-        return employee;
+        employee.setId(null);
+        return employeeRepository.save(employee);
     }
 
     public Employee updateEmployee(Long id, Employee employee) {
@@ -41,7 +37,7 @@ public class EmployeeService {
         existingEmployee.setName(employee.getName());
         existingEmployee.setEmail(employee.getEmail());
         existingEmployee.setSalary(employee.getSalary());
-        return existingEmployee;
+        return employeeRepository.save(existingEmployee);
     }
 
     public Employee patchEmployee(Long id, Map<String, Object> updates) {
@@ -56,11 +52,11 @@ public class EmployeeService {
         if (updates.containsKey("salary") && updates.get("salary") instanceof Number salary) {
             employee.setSalary(salary.doubleValue());
         }
-        return employee;
+        return employeeRepository.save(employee);
     }
 
     public void deleteEmployee(Long id) {
         Employee employee = getEmployeeById(id);
-        employees.remove(employee);
+        employeeRepository.delete(employee);
     }
 }
