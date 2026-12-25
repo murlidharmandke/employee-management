@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.murlidhar.employeemanagement.common.ApiResponse;
 import com.murlidhar.employeemanagement.model.Employee;
 import com.murlidhar.employeemanagement.service.EmployeeService;
 
@@ -26,32 +27,33 @@ public class EmployeeController {
     }
 
     @GetMapping
-    public List<Employee> getEmployees() {
-        return employeeService.getEmployees();
+    public ApiResponse<List<Employee>> getEmployees() {
+        return new ApiResponse<>(employeeService.getEmployees(), "Employees retrieved successfully");
     }
 
     @GetMapping("/{id}")
-    public Employee getEmployee(@PathVariable Long id) {
-        return employeeService.getEmployeeById(id);
+    public ApiResponse<Employee> getEmployee(@PathVariable Long id) {
+        return new ApiResponse<>(employeeService.getEmployeeById(id), "Employee retrieved successfully");
     }
 
     @PostMapping
-    public Employee addEmployee(@RequestBody Employee employee) {
-        return employeeService.addEmployee(employee);
+    public ApiResponse<Employee> addEmployee(@RequestBody Employee employee) {
+        return new ApiResponse<>(employeeService.addEmployee(employee), "Employee added successfully");
     }
 
     @PutMapping("/{id}")
-    public Employee updateEmployee(@PathVariable Long id, @RequestBody Employee employee) {
-        return employeeService.updateEmployee(id, employee);
+    public ApiResponse<Employee> updateEmployee(@PathVariable Long id, @RequestBody Employee employee) {
+        return new ApiResponse<>(employeeService.updateEmployee(id, employee), "Employee updated successfully");
     }
 
     @PatchMapping("/{id}")
-    public Employee patchEmployee(@PathVariable Long id, @RequestBody Map<String, Object> updates) {
-        return employeeService.patchEmployee(id, updates);
+    public ApiResponse<Employee> patchEmployee(@PathVariable Long id, @RequestBody Map<String, Object> updates) {
+        return new ApiResponse<>(employeeService.patchEmployee(id, updates), "Employee updated successfully");
     }
 
     @DeleteMapping("/{id}")
-    public void deleteEmployee(@PathVariable Long id) {
+    public ApiResponse<Void> deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
+        return new ApiResponse<>(null, "Employee deleted successfully");
     }
 }
