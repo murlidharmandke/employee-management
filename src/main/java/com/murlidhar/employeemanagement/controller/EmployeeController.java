@@ -14,8 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.murlidhar.employeemanagement.common.ApiResponse;
+import com.murlidhar.employeemanagement.dto.CreateEmployeeRequest;
 import com.murlidhar.employeemanagement.model.Employee;
 import com.murlidhar.employeemanagement.service.EmployeeService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -37,13 +40,26 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ApiResponse<Employee> addEmployee(@RequestBody Employee employee) {
-        return new ApiResponse<>(employeeService.addEmployee(employee), "Employee added successfully");
+    public ApiResponse<Employee> addEmployee(@Valid @RequestBody CreateEmployeeRequest request) {
+        Employee employee = new Employee();
+        employee.setName(request.getName());
+        employee.setEmail(request.getEmail());
+        employee.setSalary(request.getSalary());
+        return new ApiResponse<>(
+                employeeService.addEmployee(employee),
+                "Employee added successfully");
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Employee> updateEmployee(@PathVariable Long id, @RequestBody Employee employee) {
-        return new ApiResponse<>(employeeService.updateEmployee(id, employee), "Employee updated successfully");
+    public ApiResponse<Employee> updateEmployee(@PathVariable Long id,
+            @Valid @RequestBody CreateEmployeeRequest request) {
+        Employee employee = new Employee();
+        employee.setName(request.getName());
+        employee.setEmail(request.getEmail());
+        employee.setSalary(request.getSalary());
+        return new ApiResponse<>(
+                employeeService.updateEmployee(id, employee),
+                "Employee updated successfully");
     }
 
     @PatchMapping("/{id}")
