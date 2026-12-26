@@ -29,4 +29,22 @@ jobs:
           DB_URL: ${{ secrets.DB_URL }}
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-        run: ./mvnw clean verify
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$DB_USERNAME" ] || [ -z "$DB_PASSWORD" ]; then
+            echo "::error::DB_URL, DB_USERNAME, and DB_PASSWORD repository secrets are required."
+            exit 1
+          fi
+
+          case "$DB_URL" in
+            jdbc:postgresql://*)
+              ;;
+            postgresql://*)
+              export DB_URL="jdbc:$DB_URL"
+              ;;
+            *)
+              echo "::error::DB_URL must be a PostgreSQL JDBC URL (jdbc:postgresql://...) or a PostgreSQL URL (postgresql://...)."
+              exit 1
+              ;;
+          esac
+
+          ./mvnw clean verify
